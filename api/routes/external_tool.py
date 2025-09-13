@@ -1,3 +1,5 @@
+from contextlib import AsyncExitStack
+import logging
 from fastapi import APIRouter
 import json
 from mcp import ClientSession
@@ -5,30 +7,31 @@ from mcp.client.streamable_http import streamablehttp_client
 from model.response import ApiResponse
 
 router = APIRouter(
-    prefix="/tool",
+    prefix="",
     tags=["tool"],
 )
 
 session = None
+exit_stack: AsyncExitStack = AsyncExitStack()
 
 async def initialize_mcp_session():
     """初始化 MCP 服务器连接"""
     global session
     try:
-        http_transport = await streamablehttp_client(url="http://localhost:8000")
+        logging.info("connecting mcp server")
+        http_transport = await exit_stack.enter_async_context(
+            streamablehttp_client(
+                url="http://127.0.0.1:9000/mcp",
+            )
+        )
         read, write, _ = http_transport
-        session = ClientSession(read, write)
+        session = await exit_stack.enter_async_context(
+            ClientSession(read, write)
+        )
         await session.initialize()
         print("MCP 服务器连接成功")
-        return session
     except Exception as e:
         print(f"MCP 服务器连接失败: {e}")
-        return None
-
-@router.on_event("startup")
-async def startup_event():
-    """启动时连接 MCP 服务器"""
-    await initialize_mcp_session()
 
 @router.post("/list_external_tools")
 async def list_external_tools():
@@ -38,7 +41,7 @@ async def list_external_tools():
     
     try:
         tools = await session.list_tools()
-        return {"tools": [{"name": t.name, "description": t.description} for t in tools]}
+        return {"tools": [{"name": t.name, "description": t.description} for t in tools.tools]}
     except Exception as e:
         return {"error": f"获取工具列表失败: {str(e)}"}
 

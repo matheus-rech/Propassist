@@ -1,8 +1,20 @@
 from fastapi import FastAPI
+from fastapi import APIRouter
+
+from api.routes.completion import router as completion_router
+from api.routes.external_tool import initialize_mcp_session, router as external_tool_router
+
+api_router = APIRouter()
+api_router.include_router(completion_router)
+api_router.include_router(external_tool_router)
 
 app = FastAPI()
 
+app.include_router(
+    api_router,
+    prefix="",
+)
 
-@app.get("/")
-async def root():
-    return {"message": "Hello World"}
+@app.on_event("startup")
+async def on_startup():
+    await initialize_mcp_session()

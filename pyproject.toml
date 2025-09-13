@@ -3,10 +3,12 @@ name = "projcien"
 version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
-requires-python = ">=3.13"
+requires-python = ">=3.10"
 dependencies = [
     "fastapi[standard]>=0.116.1",
     "openai>=1.107.1",
     "httpx>=0.25.0",
     "pydantic>=2.0.0",
+    "mcp[cli]>=1.14.0",
+    "requests>=2.32.5",
 ]
