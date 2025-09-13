@@ -17,6 +17,10 @@ from httpx import AsyncClient, Response, RequestError, HTTPStatusError
 from pydantic import BaseModel, Field
 
 
+QWEN_PROVIDER = "langgenius/tongyi/tongyi"
+QWEN_RERANKING_MODEL = "gte-rerank-v2"
+QWEN_EMBEDDING_MODEL = "text-embedding-v4"
+
 class DifyAPIError(Exception):
     """Base exception for Dify API errors."""
     
@@ -89,7 +93,19 @@ class BaseService:
 
 class KnowledgeService(BaseService):
     """Service for knowledge management operations - provides access to all knowledge-related functionality."""
-    
+
+    DefaultRetrievalModel = RetrievalModel (
+    search_method = "hybrid_search",
+    reranking_enable = True,
+    reranking_model = RerankingModel(
+        reranking_provider_name = "langgenius/tongyi/tongyi",
+        reranking_model_name = "gte-rerank-v2",
+    ),
+    top_k = 5,
+    )
+
+    DefaultDatasetID = "bd6aba2b-933e-4ed2-9ae3-ecd638759f91"
+
     # Dataset Management Methods
     async def list_datasets(
         self,
@@ -124,9 +140,9 @@ class KnowledgeService(BaseService):
         indexing_technique: str = "high_quality",
         permission: str = "only_me",
         provider: str = "vendor",
-        embedding_model: Optional[str] = None,
-        embedding_model_provider: Optional[str] = None,
-        retrieval_model: Optional[Dict[str, Any]] = None
+        embedding_model: Optional[str] = QWEN_EMBEDDING_MODEL,
+        embedding_model_provider: Optional[str] = QWEN_PROVIDER,
+        retrieval_model: Optional[Dict[str, Any]] = DefaultRetrievalModel,
     ) -> Dict[str, Any]:
         """Create a new dataset."""
         data = {
@@ -241,9 +257,9 @@ class KnowledgeService(BaseService):
     
     async def create_document_by_file(
         self,
-        dataset_id: str,
-        file_path: Union[str, Path, BinaryIO],
+        file_path: Union[str, Path, BinaryIO] ,
         filename: Optional[str] = None,
+        dataset_id: str = DefaultDatasetID,
         indexing_technique: str = "high_quality",
         process_rule: Optional[Dict[str, Any]] = None,
         doc_form: str = "text_model",
@@ -499,9 +515,9 @@ class KnowledgeService(BaseService):
     # Retrieval Methods
     async def retrieve(
         self,
-        dataset_id: str,
-        query: str,
-        retrieval_model: Optional[RetrievalModel] = None
+        dataset_id: str = DefaultDatasetID,
+        query: str = "",
+        retrieval_model: Optional[RetrievalModel] = DefaultRetrievalModel,
     ) -> Dict[str, Any]:
         """
         Retrieve relevant information from a dataset.
@@ -720,14 +736,15 @@ async def create_dify_client(api_key: str, base_url: str = "https://api.dify.ai/
     return DifyClient(api_key=api_key, base_url=base_url)
 
 
+
 if __name__ == "__main__":
-    api_key = "dataset-DeFLiaANlfF0jgPSqvYaBZaT"
-    dataset_id = "0751239f-aff5-48c1-9d29-edf4029deeca"
-    base_url = "http://localhost/v1"
+    api_key = "dataset-5LZ4XjECWG9STzfZGAGaJoTu"
+    base_url = "http://10.119.13.136/v1"
+    file_path = "/home/toolmanp/test.pdf"
+    import uuid
     async def main():
         async with DifyClient(api_key=api_key, base_url=base_url) as client:
-            datasets = await client.knowledge.list_datasets()
-            print(datasets)
-            print(await client.knowledge.retrieve(dataset_id=dataset_id, query="Filesystem"))
+            print(await client.knowledge.create_document_by_file(file_path=file_path, filename=f"{uuid.uuid4()}.pdf"))
+            
 
     asyncio.run(main())
