@@ -30,6 +30,8 @@
     "@fluentui/react-icons": "^2.0.264",
     "@mantine/core": "^8.3.1",
     "@mantine/hooks": "^8.3.1",
+    "@mantine/notifications": "^8.3.1",
+    "@tabler/icons-react": "^3.34.1",
     "axios": "^1.12.1",
     "core-js": "^3.36.0",
     "es6-promise": "^4.2.8",

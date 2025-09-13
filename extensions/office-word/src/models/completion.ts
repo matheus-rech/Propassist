@@ -20,7 +20,8 @@ export interface CompletionRequestContentContext {
 }
 
 export interface CompletionRequestOption {
-
+    word_limit: number;
+    style: string;
 }
 
 export interface CompletionResponseData {

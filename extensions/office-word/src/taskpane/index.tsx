@@ -3,10 +3,11 @@ import '@mantine/core/styles.css';
 import Layout from "./components/layout";
 import { createRoot } from "react-dom/client";
 import { createTheme, MantineProvider } from '@mantine/core';
-
+import "../styles/index.css";
 import Intelli from './pages/intelli';
 import Dict from './pages/dict';
 import Search from './pages/search';
+import { NotificationContextProvider } from "../contexts/notification";
 
 /* global document, Office, module, require, HTMLElement */
 
@@ -37,9 +38,11 @@ Office.onReady(() => {
   const root = createRoot(document.getElementById('container')!);
   root.render(
     <MantineProvider>
-      <Layout>
-        <PageContent />
-      </Layout>
+      <NotificationContextProvider>
+        <Layout>
+          <PageContent />
+        </Layout>
+      </NotificationContextProvider>
     </MantineProvider>
   );
 });
