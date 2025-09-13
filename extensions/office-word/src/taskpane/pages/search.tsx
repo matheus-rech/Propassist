@@ -12,7 +12,7 @@ export default function Search() {
   const [query, setQuery] = React.useState('');
   const [results, setResults] = React.useState<WebSearchItem[]>([...mockSearchResults, ...mockSearchResults, ...mockSearchResults]);
 
-  const handleSearch = () => {
+  const handleWebSearch = () => {
     if (!query.trim()) return;
   };
 
@@ -26,7 +26,7 @@ export default function Search() {
           <ActionIcon
             variant="filled"
             color="blue"
-            onClick={handleSearch}
+            onClick={handleWebSearch}
             aria-label="搜索"
           >
             <LuSearch />
