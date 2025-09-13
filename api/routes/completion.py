@@ -1,5 +1,6 @@
-from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, logger
 
+from api.services.completion import LLMClient
 from model.completion import AskCompletionRequest, AskCompletionResponse
 from model.response import ApiResponse
 
@@ -12,4 +13,12 @@ router = APIRouter(
 async def ask_completion(
     data: AskCompletionRequest
 ):
-    pass
+    llm = LLMClient()
+    res = await llm.complete_all(data.content.context.current_line)
+    return ApiResponse(
+        isError=not res['success'],
+        message=res['message'],
+        data=AskCompletionResponse(
+            response=res["completion"]
+        )
+    )

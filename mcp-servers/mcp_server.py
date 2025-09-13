@@ -1,3 +1,5 @@
+import logging
+import sys
 import httpx
 from dotenv import load_dotenv
 from mcp.server.fastmcp import FastMCP
@@ -6,6 +8,10 @@ from urllib.parse import quote
 import requests
 import re
 
+logging.basicConfig(
+    level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s",
+    stream=sys.stdout
+)
 
 load_dotenv()
 
@@ -56,7 +62,7 @@ async def search_web_via_bochaai(query: str, count: int = 10, freshness: str = "
             response.raise_for_status()
             
             data = response.json()
-            
+            logging.info(response.text)
             if data.get("code") != 200:
                 error_msg = data.get("msg", "未知错误")
                 return f"API错误: {error_msg} (代码: {data.get('code')})"

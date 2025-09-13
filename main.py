@@ -1,8 +1,18 @@
+import logging
+import sys
+from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi import APIRouter
 
 from api.routes.completion import router as completion_router
 from api.routes.external_tool import initialize_mcp_session, router as external_tool_router
+
+load_dotenv()
+
+logging.basicConfig(
+    level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s",
+    stream=sys.stdout
+)
 
 api_router = APIRouter()
 api_router.include_router(completion_router)

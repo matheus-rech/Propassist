@@ -15,6 +15,7 @@ from pathlib import Path
 import httpx
 from httpx import AsyncClient, Response, RequestError, HTTPStatusError
 from pydantic import BaseModel, Field
+import os
 
 
 QWEN_PROVIDER = "langgenius/tongyi/tongyi"
@@ -56,7 +57,7 @@ class RetrievalModel(BaseModel):
     reranking_enable: bool = Field(default=False, description="Whether to enable reranking")
     reranking_mode: Optional[str] = Field(default=None, description="Reranking mode")
     reranking_model: Optional[RerankingModel] = Field(default=None, description="Reranking model configuration")
-    weights: Optional[Dict[str, Any]] = Field(default=None, description="Weights for different search methods")
+    weights: Optional[float] = Field(default=1.0, description="Weights for different search methods")
     top_k: int = Field(default=1, description="Number of top results to return")
     score_threshold_enabled: bool = Field(default=False, description="Whether to enable score threshold")
     score_threshold: Optional[float] = Field(default=None, description="Minimum score threshold")
@@ -722,7 +723,7 @@ class DifyClient:
 
 
 # Convenience function for quick usage
-async def create_dify_client(api_key: str, base_url: str = "https://api.dify.ai/v1") -> DifyClient:
+async def create_dify_client(api_key: str = None, base_url: str = None) -> DifyClient:
     """
     Create and return a Dify client instance.
     
@@ -733,9 +734,11 @@ async def create_dify_client(api_key: str, base_url: str = "https://api.dify.ai/
     Returns:
         DifyClient instance
     """
+    if (api_key is None):
+        api_key = os.getenv("DIFY_API_KEY")
+    if (base_url is None):
+        base_url = os.getenv("DIFY_BASE_URL")
     return DifyClient(api_key=api_key, base_url=base_url)
-
-
 
 if __name__ == "__main__":
     api_key = "dataset-5LZ4XjECWG9STzfZGAGaJoTu"
