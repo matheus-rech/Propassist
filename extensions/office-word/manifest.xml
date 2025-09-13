@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0" xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="TaskPaneApp">
+  <Id>be927fb2-15f9-4f04-afe7-06dba7f4f2cd</Id>
+  <Version>1.0.0.2</Version>
+  <ProviderName>SJMC</ProviderName>
+  <DefaultLocale>en-US</DefaultLocale>
+  <DisplayName DefaultValue="Propassist"/>
+  <Description DefaultValue="A template to get started."/>
+  <IconUrl DefaultValue="https://localhost:3000/assets/write.png"/>
+  <HighResolutionIconUrl DefaultValue="https://localhost:3000/assets/write.png"/>
+  <SupportUrl DefaultValue="https://www.contoso.com/help"/>
+  <AppDomains>
+    <AppDomain>https://localhost:3000</AppDomain>
+    <AppDomain>https://www.contoso.com</AppDomain>
+  </AppDomains>
+  <Hosts>
+    <Host Name="Document"/>
+  </Hosts>
+  <DefaultSettings>
+    <SourceLocation DefaultValue="https://localhost:3000/taskpane.html"/>
+  </DefaultSettings>
+  <Permissions>ReadWriteDocument</Permissions>
+
+  <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
+    <Hosts>
+      <Host xsi:type="Document">
+        <DesktopFormFactor>
+          <GetStarted>
+            <Title resid="GetStarted.Title"/>
+            <Description resid="GetStarted.Description"/>
+            <LearnMoreUrl resid="GetStarted.LearnMoreUrl"/>
+          </GetStarted>
+
+          <FunctionFile resid="Commands.Url"/>
+
+          <!-- 自定义选项卡 Propassist -->
+          <ExtensionPoint xsi:type="PrimaryCommandSurface">
+            <CustomTab id="Propassist.Tab">
+              <Label resid="Propassist.Tab.Label"/>
+              <Group id="CommandsGroup">
+                <Label resid="CommandsGroup.Label"/>
+                <Icon>
+                  <bt:Image size="16" resid="WriteIcon.16x16"/>
+                  <bt:Image size="32" resid="WriteIcon.32x32"/>
+                  <bt:Image size="80" resid="WriteIcon.80x80"/>
+                </Icon>
+
+                <!-- 按钮 1：智能补全 -->
+                <Control xsi:type="Button" id="Btn.IntelliComplete">
+                  <Label resid="Btn.IntelliComplete.Label"/>
+                  <Supertip>
+                    <Title resid="Btn.IntelliComplete.Label"/>
+                    <Description resid="Btn.IntelliComplete.Tooltip"/>
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="WriteIcon.16x16"/>
+                    <bt:Image size="32" resid="WriteIcon.32x32"/>
+                    <bt:Image size="80" resid="WriteIcon.80x80"/>
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane">
+                    <TaskpaneId>TP.IntelliComplete</TaskpaneId>
+                    <SourceLocation resid="Taskpane.Url"/>
+                  </Action>
+                </Control>
+
+                <!-- 按钮 2：聚合搜索 -->
+                <Control xsi:type="Button" id="Btn.AggregatedSearch">
+                  <Label resid="Btn.AggregatedSearch.Label"/>
+                  <Supertip>
+                    <Title resid="Btn.AggregatedSearch.Label"/>
+                    <Description resid="Btn.AggregatedSearch.Tooltip"/>
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="EyeIcon.16x16"/>
+                    <bt:Image size="32" resid="EyeIcon.32x32"/>
+                    <bt:Image size="80" resid="EyeIcon.80x80"/>
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane">
+                    <TaskpaneId>TP.AggregatedSearch</TaskpaneId>
+                    <SourceLocation resid="Taskpane.Url"/>
+                  </Action>
+                </Control>
+
+                <!-- 按钮 3：科研词典 -->
+                <Control xsi:type="Button" id="Btn.ResearchDict">
+                  <Label resid="Btn.ResearchDict.Label"/>
+                  <Supertip>
+                    <Title resid="Btn.ResearchDict.Label"/>
+                    <Description resid="Btn.ResearchDict.Tooltip"/>
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="DictIcon.16x16"/>
+                    <bt:Image size="32" resid="DictIcon.32x32"/>
+                    <bt:Image size="80" resid="DictIcon.80x80"/>
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane">
+                    <TaskpaneId>TP.ResearchDict</TaskpaneId>
+                    <SourceLocation resid="Taskpane.Url"/>
+                  </Action>
+                </Control>
+
+              </Group>
+            </CustomTab>
+          </ExtensionPoint>
+        </DesktopFormFactor>
+      </Host>
+    </Hosts>
+
+    <Resources>
+      <bt:Images>
+        <bt:Image id="WriteIcon.16x16" DefaultValue="https://localhost:3000/assets/write.png"/>
+        <bt:Image id="WriteIcon.32x32" DefaultValue="https://localhost:3000/assets/write.png"/>
+        <bt:Image id="WriteIcon.80x80" DefaultValue="https://localhost:3000/assets/write.png"/>
+        <bt:Image id="DictIcon.16x16" DefaultValue="https://localhost:3000/assets/dict.png?v=1"/>
+        <bt:Image id="DictIcon.32x32" DefaultValue="https://localhost:3000/assets/dict.png?v=1"/>
+        <bt:Image id="DictIcon.80x80" DefaultValue="https://localhost:3000/assets/dict.png?v=1"/>
+        <bt:Image id="EyeIcon.16x16" DefaultValue="https://localhost:3000/assets/eye.png"/>
+        <bt:Image id="EyeIcon.32x32" DefaultValue="https://localhost:3000/assets/eye.png"/>
+        <bt:Image id="EyeIcon.80x80" DefaultValue="https://localhost:3000/assets/eye.png"/>
+      </bt:Images>
+
+      <bt:Urls>
+        <bt:Url id="GetStarted.LearnMoreUrl" DefaultValue="https://go.microsoft.com/fwlink/?LinkId=276812"/>
+        <bt:Url id="Commands.Url" DefaultValue="https://localhost:3000/commands.html"/>
+        <bt:Url id="Taskpane.Url" DefaultValue="https://localhost:3000/taskpane.html"/>
+      </bt:Urls>
+
+      <bt:ShortStrings>
+        <bt:String id="GetStarted.Title" DefaultValue="🎉 欢迎！"/>
+        <bt:String id="Propassist.Tab.Label" DefaultValue="Propassist"/>
+        <bt:String id="CommandsGroup.Label" DefaultValue="Propassist Tools"/>
+        <bt:String id="Btn.IntelliComplete.Label" DefaultValue="智能补全"/>
+        <bt:String id="Btn.ResearchDict.Label" DefaultValue="科研词典"/>
+        <bt:String id="Btn.AggregatedSearch.Label" DefaultValue="聚合搜索"/>
+        <bt:String id="TaskpaneButton.Label" DefaultValue="Show Task Pane"/>
+      </bt:ShortStrings>
+
+      <bt:LongStrings>
+        <bt:String id="GetStarted.Description" DefaultValue="智能科研写作助手 PropAssist 已加载，点击此选项卡使用"/>
+        <bt:String id="Btn.IntelliComplete.Tooltip" DefaultValue="在任务窗格中打开智能补全"/>
+        <bt:String id="Btn.ResearchDict.Tooltip" DefaultValue="在任务窗格中打开科研词典"/>
+        <bt:String id="Btn.AggregatedSearch.Tooltip" DefaultValue="在任务窗格中打开聚合搜索"/>
+        <bt:String id="TaskpaneButton.Tooltip" DefaultValue="Click to Show a Task Pane"/>
+      </bt:LongStrings>
+    </Resources>
+  </VersionOverrides>
+</OfficeApp>
