@@ -1,27 +1,52 @@
 import * as React from "react";
+import '@mantine/core/styles.css';
+import Layout from "./components/layout";
 import { createRoot } from "react-dom/client";
-import App from "./components/App";
-import { FluentProvider, webLightTheme } from "@fluentui/react-components";
+import { createTheme, MantineProvider } from '@mantine/core';
+
+import Intelli from './pages/intelli';
+import Dict from './pages/dict';
+import Search from './pages/search';
 
 /* global document, Office, module, require, HTMLElement */
 
-const title = "Contoso Task Pane Add-in";
+const theme = createTheme({
+  /** Put your mantine theme override here */
+});
 
 const rootElement: HTMLElement | null = document.getElementById("container");
 const root = rootElement ? createRoot(rootElement) : undefined;
 
-/* Render application after Office initializes */
+function PageContent() {
+  const [hash, setHash] = React.useState(() => window.location.hash.replace(/^#/, '') || 'intelli');
+  React.useEffect(() => {
+    const onHash = () => setHash(window.location.hash.replace(/^#/, '') || 'intelli');
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+
+  switch (hash) {
+    case 'dict': return <Dict />;
+    case 'search': return <Search />;
+    case 'intelli':
+    default: return <Intelli />;
+  }
+}
+
 Office.onReady(() => {
-  root?.render(
-    <FluentProvider theme={webLightTheme}>
-      <App title={title} />
-    </FluentProvider>
+  const root = createRoot(document.getElementById('container')!);
+  root.render(
+    <MantineProvider>
+      <Layout>
+        <PageContent />
+      </Layout>
+    </MantineProvider>
   );
 });
 
 if ((module as any).hot) {
-  (module as any).hot.accept("./components/App", () => {
-    const NextApp = require("./components/App").default;
+  (module as any).hot.accept("./components/layout", () => {
+    const NextApp = require("./components/layout").default;
     root?.render(NextApp);
   });
 }
