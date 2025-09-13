@@ -35,15 +35,14 @@ export default function ResultCard({ item }: { item: WebSearchItem }) {
           {!item.siteIcon && <LuEarth size={14} />}
         </Avatar>
 
-        <Group gap="xs" wrap="nowrap" style={{ minWidth: 0 }}>
+        <Stack gap={1} style={{ minWidth: 0 }}>
           <Text size="sm" fw={600} lineClamp={1}>
             {item.siteName || host}
           </Text>
-          <Text size="sm" c="dimmed">•</Text>
           <Text size="xs" c="dimmed" lineClamp={1} title={item.displayUrl || item.url}>
             {item.displayUrl || item.url}
           </Text>
-        </Group>
+        </Stack>
       </Group>
 
       <Stack gap={6} mt="xs">
