@@ -59,7 +59,7 @@
                   </Icon>
                   <Action xsi:type="ShowTaskpane">
                     <TaskpaneId>TP.IntelliComplete</TaskpaneId>
-                    <SourceLocation resid="Taskpane.Url"/>
+                    <SourceLocation resid="Url.Taskpane.Intelli"/>
                   </Action>
                 </Control>
 
@@ -77,7 +77,7 @@
                   </Icon>
                   <Action xsi:type="ShowTaskpane">
                     <TaskpaneId>TP.AggregatedSearch</TaskpaneId>
-                    <SourceLocation resid="Taskpane.Url"/>
+                    <SourceLocation resid="Url.Taskpane.Search"/>
                   </Action>
                 </Control>
 
@@ -95,7 +95,7 @@
                   </Icon>
                   <Action xsi:type="ShowTaskpane">
                     <TaskpaneId>TP.ResearchDict</TaskpaneId>
-                    <SourceLocation resid="Taskpane.Url"/>
+                    <SourceLocation resid="Url.Taskpane.Dict"/>
                   </Action>
                 </Control>
 
@@ -122,7 +122,9 @@
       <bt:Urls>
         <bt:Url id="GetStarted.LearnMoreUrl" DefaultValue="https://go.microsoft.com/fwlink/?LinkId=276812"/>
         <bt:Url id="Commands.Url" DefaultValue="https://localhost:3000/commands.html"/>
-        <bt:Url id="Taskpane.Url" DefaultValue="https://localhost:3000/taskpane.html"/>
+        <bt:Url id="Url.Taskpane.Intelli" DefaultValue="https://localhost:3000/taskpane.html#intelli"/>
+        <bt:Url id="Url.Taskpane.Dict"   DefaultValue="https://localhost:3000/taskpane.html#dict"/>
+        <bt:Url id="Url.Taskpane.Search" DefaultValue="https://localhost:3000/taskpane.html#search"/>
       </bt:Urls>
 
       <bt:ShortStrings>
