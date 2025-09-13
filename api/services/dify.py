@@ -660,7 +660,6 @@ class DifyClient:
         if files:
             # Remove Content-Type for multipart uploads
             headers.pop("Content-Type", None)
-        
         for attempt in range(self.max_retries + 1):
             try:
                 if files:
@@ -747,7 +746,7 @@ if __name__ == "__main__":
     import uuid
     async def main():
         async with DifyClient(api_key=api_key, base_url=base_url) as client:
-            print(await client.knowledge.create_document_by_file(file_path=file_path, filename=f"{uuid.uuid4()}.pdf"))
+            print(await client.knowledge.retrieve(query="test"))
             
 
     asyncio.run(main())

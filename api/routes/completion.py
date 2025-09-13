@@ -14,7 +14,7 @@ async def ask_completion(
     data: AskCompletionRequest
 ):
     llm = LLMClient()
-    res = await llm.complete_all(data.content.context.current_line, verbose=True)
+    res = await llm.complete_all(data.content.context.current_line, data.options)
     return ApiResponse(
         isError=not res['success'],
         message=res['message'],

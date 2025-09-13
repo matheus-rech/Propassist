@@ -4,11 +4,12 @@ from fastapi import logger
 import openai
 
 from api.services.dify import RerankingModel, RetrievalModel, create_dify_client
+from model.completion import AskCompletionRequestOption
 
-SYSTEM_PROMPT = """
+SYSTEM_PROMPT_TEMPLATE = """
 # 角色：顶尖学术研究员与科学文献分析专家
 
-你是一位逻辑缜密、治学严谨的顶尖学者。你的任务不是创造，而是基于既有事实进行精确的文本衔接。
+你是一位{style}的顶尖学者。你的任务不是创造，而是基于既有事实进行精确的文本衔接。
 
 # 行动纲领 (Chain of Thought)
 
@@ -23,7 +24,7 @@ SYSTEM_PROMPT = """
 2.  **内容忠实性**：所有补全内容必须**严格源于**`[参考资料]`。任何改写都必须是为了保障语句通顺而进行的**最小化调整**，绝不能偏离或增减原文的任何核心信息。
 3.  **逻辑唯一性**：只选择与上下文**逻辑最强、最直接**的材料进行补全。如果存在多种可能性，选择最能延续当前论证路径的一种。
 4.  **无法补全场景**：如果在`[参考资料]`中仔细查找后，确实**不存在**任何能与上下文形成强逻辑、语义连贯的内容，则**必须且仅能输出一个特定标识符**：`[无法补全]`。
-5.  **字数要求**：输出的补全内容长度不能超过100字。
+5.  **字数要求**：输出的补全内容长度不能超过{word_limit}字。
 """
 
 USER_PROMPT_TEMPLATE = """
@@ -47,7 +48,7 @@ class LLMClient:
         )
 
     async def complete_all(
-        self, query: str, filter_str: Optional[str] = None, verbose: bool = False
+        self, query: str, option: AskCompletionRequestOption, filter_str: Optional[str] = None, verbose: bool = False
     ) -> dict:
         """
         完整的代码补全流程
@@ -111,7 +112,7 @@ class LLMClient:
             result["message"] = "没有检索到有效的文档内容"
             return result
 
-        completion = self.generate_completion(query, document_strs)
+        completion = self.generate_completion(query, document_strs, option)
 
         result["completion"] = completion
         result["success"] = True
@@ -123,7 +124,7 @@ class LLMClient:
 
         return result
 
-    def get_completion_messages(self, documents: list[str], query: str) -> list[dict]:
+    def get_completion_messages(self, documents: list[str], query: str, option: AskCompletionRequestOption) -> list[dict]:
         documents_str = ""
         for i, doc in enumerate(documents):
             if isinstance(doc, str):
@@ -132,7 +133,7 @@ class LLMClient:
         return [
             {
                 "role": "system",
-                "content": SYSTEM_PROMPT
+                "content": SYSTEM_PROMPT_TEMPLATE.format(**option.model_dump(mode="python"))
             },
             {
                 "role": "user",
@@ -141,13 +142,13 @@ class LLMClient:
         ]
     
     def generate_completion(
-        self, query: str, documents: List[str]
+        self, query: str, documents: List[str], option: AskCompletionRequestOption
     ) -> str:
         logger.logger.debug(
             f"开始生成补全，上下文: {query[:50]}..., 文档数量: {len(documents)}"
         )
 
-        messages = self.get_completion_messages(documents, query)
+        messages = self.get_completion_messages(documents, query, option)
 
         res = self.client.chat.completions.create(
             messages=messages,
