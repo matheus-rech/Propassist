@@ -136,11 +136,4 @@ def format_bochaai_results(data: dict, query: str) -> str:
 server = mcp
 
 if __name__ == "__main__":
-    import asyncio
-    from mcp.server.stdio import stdio_server
-    
-    async def main():
-        async with stdio_server() as (read_stream, write_stream):
-            await mcp.run(read_stream, write_stream)
-    
-    asyncio.run(main())
+    mcp.run(transport="streamable-http")
