@@ -1,5 +1,6 @@
 from pydantic import BaseModel, Field
 
+from enum import Enum
 
 class AskCompletionResponse(BaseModel):
     """
@@ -61,11 +62,34 @@ class BaseRequestContent(BaseModel):
         0.7, description="The temperature for sampling from the model."
     )
 
+class Style(Enum):
+    academic = "academic"
+    creative = "creative"
+
+    def __repr__(self) -> str:
+        return self.value
+    
+    def __str__(self) -> str:
+        mapping = {
+            "academic": "逻辑缜密、治学严谨",
+            "creative": "语言幽默、风趣、但不失严谨",
+        }
+        return mapping[self.value]
+    
 class AskCompletionRequestOption(BaseModel):
     enable_tool: bool = Field(
         default=True,
         description=""
     )
+    word_limit: int = Field (
+        default = 100,
+        description = "The word limit for the response."
+    )
+    style: Style = Field(
+        default=Style.academic,
+        description="The style of the response."
+    )
+    
 
 class AskCompletionRequest(BaseModel):
     """
