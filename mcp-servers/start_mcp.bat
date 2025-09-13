@@ -1,10 +1,10 @@
 @echo off
-echo 启动 MCP 服务器...
+echo Starting MCP server...
 
-REM 激活虚拟环境
+REM Activate virtual environment
 call venv\Scripts\activate.bat
 
-REM 直接使用 mcp 命令运行
+REM Run using mcp command directly
 mcp dev websearch_server.py
 
 pause
