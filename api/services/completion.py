@@ -3,7 +3,7 @@ from typing import List, Optional
 from fastapi import logger
 import openai
 
-from api.services.dify import RetrievalModel, create_dify_client
+from api.services.dify import RerankingModel, RetrievalModel, create_dify_client
 
 SYSTEM_PROMPT = """
 # 角色：顶尖学术研究员与科学文献分析专家
@@ -74,8 +74,12 @@ class LLMClient:
         model = RetrievalModel(
             search_method='hybrid_search',
             reranking_enable=True,
+            reranking_model=RerankingModel(
+                reranking_model_name="gte-rerank",
+                reranking_provider_name="langgenius/tongyi/tongyi"
+            ),
             weights=0.5,
-            top_k=10,
+            top_k=3,
         )
         documents = await dify.knowledge.retrieve(os.getenv("DIFY_DATASET_ID"), query, model)
 
@@ -87,7 +91,7 @@ class LLMClient:
 
         if verbose:
             logger.logger.info(
-                f"检索到 {len(documents['records'])} 个相关文档"
+                f"检索到 {len(documents['records'])} 个相关文档：{documents}"
             )
 
         # 2. 生成补全结果

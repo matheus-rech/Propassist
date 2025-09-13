@@ -1,3 +1,4 @@
+import json
 import logging
 import sys
 import httpx
@@ -254,19 +255,37 @@ def get_dict_unterm(keyword: str) -> Result:
 @mcp.tool()
 def lookup_dictionary(
     query: str
-) -> str:
+) -> list:
     """使用聚合字典搜索在互联网上搜索词语。
     """
+    funcs = [
+        {
+            "source": "百度百科",
+            "func": get_dict_baike
+        }, 
+        {
+            "source": "有道词典",
+            "func": get_dict_youdao
+        }, 
+        {
+            "source": "术语在线",
+            "func": get_dict_termonline
+        }, 
+        {
+            "source": "联合国术语数据库",
+            "func": get_dict_unterm
+        }
+    ]
     results = []
-    results.append("【百度百科】")
-    results.append(get_dict_baike(query).result)
-    results.append("【有道词典】")
-    results.append(get_dict_youdao(query).result)
-    results.append("【术语在线】")
-    results.append(get_dict_termonline(query).result)
-    results.append("【联合国术语数据库】")
-    results.append(get_dict_unterm(query).result)
-    return '\n'.join(results)
+    for func in funcs:
+        tmp = func['func'](query)
+        results.append({
+            "source": func['source'],
+            "isError": tmp.isErr,
+            "content": tmp.result
+        })
+    logging.info(json.dumps(results))
+    return results
 
 if __name__ == "__main__":
     mcp.run(transport="streamable-http") 

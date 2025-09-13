@@ -22,9 +22,13 @@ app = FastAPI()
 
 app.include_router(
     api_router,
-    prefix="",
+    prefix="/api/v1",
 )
 
 @app.on_event("startup")
 async def on_startup():
     await initialize_mcp_session()
+
+@app.get("/api/v1/greeting")
+def greeting():
+    return "hello!"

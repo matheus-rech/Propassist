@@ -14,11 +14,11 @@ async def ask_completion(
     data: AskCompletionRequest
 ):
     llm = LLMClient()
-    res = await llm.complete_all(data.content.context.current_line)
+    res = await llm.complete_all(data.content.context.current_line, verbose=True)
     return ApiResponse(
         isError=not res['success'],
         message=res['message'],
         data=AskCompletionResponse(
-            response=res["completion"]
+            content=res["completion"]
         )
     )
