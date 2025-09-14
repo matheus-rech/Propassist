@@ -9,27 +9,25 @@ router = APIRouter(
     tags=["completion"],
 )
 
+
 @router.post("/completion", response_model=ApiResponse[AskCompletionResponse])
-async def ask_completion(
-    data: AskCompletionRequest
-):
+async def ask_completion(data: AskCompletionRequest):
     llm = LLMClient()
     try:
-        res = await llm.complete_all(data.content.context.current_line, data.options, verbose=True)
+        res = await llm.complete_all(
+            target=data.content.context.current_line,
+            query=data.content.query,
+            option=data.options,
+            verbose=True,
+        )
         return ApiResponse(
             isError=False,
-            message=res['message'],
-            data=AskCompletionResponse(
-                content=res["completion"],
-                type=res['type']
-            )
+            message=res["message"],
+            data=AskCompletionResponse(content=res["completion"], type=res["type"]),
         )
     except Exception as ex:
         return ApiResponse(
             isError=True,
             message=str(ex),
-            data=AskCompletionResponse(
-                content=None,
-                type="error"
-            )
+            data=AskCompletionResponse(content=None, type="error"),
         )

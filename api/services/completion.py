@@ -1,7 +1,8 @@
 import os
 from typing import List, Optional
-from fastapi import logger
+
 import openai
+from fastapi import logger
 
 from api.services.dify import RerankingModel, RetrievalModel, create_dify_client
 from model.completion import AskCompletionRequestOption
@@ -24,7 +25,8 @@ SYSTEM_PROMPT_TEMPLATE = """
 2.  **内容忠实性**：所有补全内容必须**严格源于**`[参考资料]`。任何改写都必须是为了保障语句通顺而进行的**最小化调整**，绝不能偏离或增减原文的任何核心信息。
 3.  **逻辑唯一性**：只选择与上下文**逻辑最强、最直接**的材料进行补全。如果存在多种可能性，选择最能延续当前论证路径的一种。
 4.  **无法补全场景**：如果在`[参考资料]`中仔细查找后，确实**不存在**任何能与上下文形成强逻辑、语义连贯的内容，则**必须且仅能输出一个特定标识符**：`[无法补全]`。
-5.  **字数要求**：输出的补全内容长度不能超过{word_limit}字。
+5.  **字数要求**：输出的补全内容长度不能超过{word_limit}字。并确保在文字限制内，补全段落需要为完整段落，避免出现残缺句子。
+6.  **风格一致性**：补全内容的语言风格必须与`[用户上下文]`保持高度一致，确保读者无感突兀。
 """
 
 USER_PROMPT_TEMPLATE = """
@@ -35,20 +37,26 @@ USER_PROMPT_TEMPLATE = """
 {documents}
 
 ### [用户上下文]
-{query}
+{target}
 """
+
 
 class LLMClient:
     def __init__(
         self,
     ):
         self.client = openai.Client(
-            api_key=os.getenv("OPENAI_API_KEY"), 
-            base_url=os.getenv("OPENAI_API_BASE_URL")
+            api_key=os.getenv("OPENAI_API_KEY"),
+            base_url=os.getenv("OPENAI_API_BASE_URL"),
         )
 
     async def complete_all(
-        self, query: str, option: AskCompletionRequestOption, filter_str: Optional[str] = None, verbose: bool = False
+        self,
+        target: str,
+        query: str,
+        option: AskCompletionRequestOption,
+        filter_str: Optional[str] = None,
+        verbose: bool = False,
     ) -> dict:
         """
         完整的代码补全流程
@@ -74,16 +82,18 @@ class LLMClient:
         # 1. 检索相关文档
         dify = await create_dify_client()
         model = RetrievalModel(
-            search_method='hybrid_search',
+            search_method="hybrid_search",
             reranking_enable=True,
             reranking_model=RerankingModel(
                 reranking_model_name="gte-rerank",
-                reranking_provider_name="langgenius/tongyi/tongyi"
+                reranking_provider_name="langgenius/tongyi/tongyi",
             ),
             weights=0.5,
             top_k=3,
         )
-        documents = await dify.knowledge.retrieve(os.getenv("DIFY_DATASET_ID"), query, model)
+        documents = await dify.knowledge.retrieve(
+            os.getenv("DIFY_DATASET_ID"), query, model
+        )
 
         if verbose:
             logger.logger.info(
@@ -100,7 +110,7 @@ class LLMClient:
             """
             return f"{doc['segment']['content']}"
 
-        document_strs = [document_to_str(doc) for doc in documents['records']]
+        document_strs = [document_to_str(doc) for doc in documents["records"]]
         if len(document_strs) == 0:
             logger.logger.warning("没有检索到有效的文档内容，返回无匹配标识")
             result["success"] = False
@@ -108,13 +118,13 @@ class LLMClient:
             result["message"] = "没有检索到有效的文档内容"
             return result
 
-        completion = self.generate_completion(query, document_strs, option)
-        if (completion == '[无法补全]'):
+        completion = self.generate_completion(target, document_strs, option)
+        if completion == "[无法补全]":
             result["completion"] = None
             result["type"] = "unavailable"
             result["success"] = False
             return result
-        
+
         result["completion"] = completion
         result["success"] = True
 
@@ -125,7 +135,9 @@ class LLMClient:
 
         return result
 
-    def get_completion_messages(self, documents: list[str], query: str, option: AskCompletionRequestOption) -> list[dict]:
+    def get_completion_messages(
+        self, documents: list[str], target: str, option: AskCompletionRequestOption
+    ) -> list[dict]:
         documents_str = ""
         for i, doc in enumerate(documents):
             if isinstance(doc, str):
@@ -134,26 +146,29 @@ class LLMClient:
         return [
             {
                 "role": "system",
-                "content": SYSTEM_PROMPT_TEMPLATE.format(**option.model_dump(mode="python"))
+                "content": SYSTEM_PROMPT_TEMPLATE.format(
+                    **option.model_dump(mode="python")
+                ),
             },
             {
                 "role": "user",
-                "content": USER_PROMPT_TEMPLATE.format(documents=documents_str, query=query)
+                "content": USER_PROMPT_TEMPLATE.format(
+                    documents=documents_str, target=target
+                ),
             },
         ]
-    
+
     def generate_completion(
-        self, query: str, documents: List[str], option: AskCompletionRequestOption
+        self, target: str, documents: List[str], option: AskCompletionRequestOption
     ) -> str:
         logger.logger.debug(
-            f"开始生成补全，上下文: {query[:50]}..., 文档数量: {len(documents)}"
+            f"开始生成补全，上下文: {target[:50]}..., 文档数量: {len(documents)}"
         )
 
-        messages = self.get_completion_messages(documents, query, option)
+        messages = self.get_completion_messages(documents, target, option)
 
         res = self.client.chat.completions.create(
-            messages=messages,
-            model="qwen3-max-preview"
+            messages=messages, model="qwen3-max-preview"
         )
         print(res.model_dump())
         return res.choices[0].message.content
