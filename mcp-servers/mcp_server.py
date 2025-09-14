@@ -36,7 +36,7 @@ async def web_search(
     """
     return await search_web_via_bochaai(query, count, freshness, summary)
 
-async def search_web_via_bochaai(query: str, count: int = 10, freshness: str = "noLimit", include_summary: bool = False) -> str:
+async def search_web_via_bochaai(query: str, count: int = 10, freshness: str = "noLimit", include_summary: bool = False) -> dict:
     """调用 BochaAI 搜索 API"""
     headers = {
         "Authorization": f"Bearer {BOCHAAI_API_KEY}",
@@ -63,13 +63,7 @@ async def search_web_via_bochaai(query: str, count: int = 10, freshness: str = "
             response.raise_for_status()
             
             data = response.json()
-            logging.info(response.text)
-            if data.get("code") != 200:
-                error_msg = data.get("msg", "未知错误")
-                return f"API错误: {error_msg} (代码: {data.get('code')})"
-                
-            search_data = data.get("data", {})
-            return format_bochaai_results(search_data, query)
+            return data #format_bochaai_results(search_data, query)
             
     except httpx.HTTPStatusError as e:
         return f"HTTP错误: {e.response.status_code} - {e.response.text}"
