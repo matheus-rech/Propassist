@@ -14,11 +14,22 @@ async def ask_completion(
     data: AskCompletionRequest
 ):
     llm = LLMClient()
-    res = await llm.complete_all(data.content.context.current_line, data.options)
-    return ApiResponse(
-        isError=not res['success'],
-        message=res['message'],
-        data=AskCompletionResponse(
-            content=res["completion"]
+    try:
+        res = await llm.complete_all(data.content.context.current_line, data.options, verbose=True)
+        return ApiResponse(
+            isError=False,
+            message=res['message'],
+            data=AskCompletionResponse(
+                content=res["completion"],
+                type=res['type']
+            )
         )
-    )
+    except Exception as ex:
+        return ApiResponse(
+            isError=True,
+            message=str(ex),
+            data=AskCompletionResponse(
+                content=None,
+                type="error"
+            )
+        )

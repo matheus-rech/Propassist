@@ -66,6 +66,7 @@ class LLMClient:
             "retrieved_documents": [],
             "success": False,
             "message": "",
+            "type": "completion",
         }
 
         logger.logger.info(f"开始补全流程，查询: {query[:100]}...")
@@ -83,12 +84,6 @@ class LLMClient:
             top_k=3,
         )
         documents = await dify.knowledge.retrieve(os.getenv("DIFY_DATASET_ID"), query, model)
-
-        # documents = await get_relevant_chunks(
-        #     query=query,
-        #     filter_str=filter_str,
-        # )
-        # result["retrieved_documents"] = documents
 
         if verbose:
             logger.logger.info(
@@ -109,11 +104,17 @@ class LLMClient:
         if len(document_strs) == 0:
             logger.logger.warning("没有检索到有效的文档内容，返回无匹配标识")
             result["success"] = False
+            result["type"] = "unavailable"
             result["message"] = "没有检索到有效的文档内容"
             return result
 
         completion = self.generate_completion(query, document_strs, option)
-
+        if (completion == '[无法补全]'):
+            result["completion"] = None
+            result["type"] = "unavailable"
+            result["success"] = False
+            return result
+        
         result["completion"] = completion
         result["success"] = True
 
