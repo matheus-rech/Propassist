@@ -5,7 +5,7 @@ import openai
 from fastapi import logger
 
 from api.services.dify import RerankingModel, RetrievalModel, create_dify_client
-from model.completion import AskCompletionRequestOption
+from model.completion import AskCompletionRequestOption, AskCompletionRequestContent
 
 SYSTEM_PROMPT_TEMPLATE = """
 # 角色：顶尖学术研究员与科学文献分析专家
@@ -52,8 +52,7 @@ class LLMClient:
 
     async def complete_all(
         self,
-        target: str,
-        query: str,
+        content: AskCompletionRequestContent,
         option: AskCompletionRequestOption,
         filter_str: Optional[str] = None,
         verbose: bool = False,
@@ -69,7 +68,7 @@ class LLMClient:
             包含补全结果和相关信息的字典
         """
         result = {
-            "query": query,
+            "query": content.query,
             "completion": "",
             "retrieved_documents": [],
             "success": False,
@@ -77,7 +76,7 @@ class LLMClient:
             "type": "completion",
         }
 
-        logger.logger.info(f"开始补全流程，查询: {query[:100]}...")
+        logger.logger.info(f"开始补全流程，查询: {content.query[:100]}...")
 
         # 1. 检索相关文档
         dify = await create_dify_client()
@@ -92,7 +91,7 @@ class LLMClient:
             top_k=3,
         )
         documents = await dify.knowledge.retrieve(
-            os.getenv("DIFY_DATASET_ID"), query, model
+            content.dataset, content.query, model
         )
 
         if verbose:
@@ -118,7 +117,7 @@ class LLMClient:
             result["message"] = "没有检索到有效的文档内容"
             return result
 
-        completion = self.generate_completion(target, document_strs, option)
+        completion = self.generate_completion(content.context.current_line, document_strs, option)
         if completion == "[无法补全]":
             result["completion"] = None
             result["type"] = "unavailable"

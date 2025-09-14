@@ -15,8 +15,7 @@ async def ask_completion(data: AskCompletionRequest):
     llm = LLMClient()
     try:
         res = await llm.complete_all(
-            target=data.content.context.current_line,
-            query=data.content.query,
+            content=data.content,
             option=data.options,
             verbose=True,
         )

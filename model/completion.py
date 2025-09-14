@@ -47,7 +47,7 @@ class RequestContentContext(BaseModel):
         description="The selected text in the document, used for context.",
     )
 
-class BaseRequestContent(BaseModel):
+class AskCompletionRequestContent(BaseModel):
     """
     Base schema for request content.
     This is used to define the content of the request, such as the query and filters.
@@ -106,7 +106,7 @@ class AskCompletionRequest(BaseModel):
     This is used to send a request to the model for generating a response.
     """
 
-    content: BaseRequestContent = Field(
+    content: AskCompletionRequestContent = Field(
         ...,
         description="The content of the request.",
     )
