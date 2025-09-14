@@ -98,7 +98,7 @@ export default function Intelli() {
         },
       } as CompletionRequestData
     )
-  }, [temperature, completionLength, writingStyle]);
+  }, [temperature, completionLength, writingStyle, selectedDataset]);
 
   // 获取补全建议
   const fetchSuggestion = useCallback(async () => {
@@ -137,7 +137,7 @@ export default function Intelli() {
     } finally {
       setIsBusy(false);
     }
-  }, [isActive, temperature, completionLength, writingStyle]);
+  }, [isActive, temperature, completionLength, writingStyle, selectedDataset]);
 
   // 防抖处理光标变化
   const handleSelectionChange = useDebouncedCallback(() => {
