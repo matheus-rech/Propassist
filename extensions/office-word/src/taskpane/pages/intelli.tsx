@@ -6,8 +6,8 @@ import { CompletionRequestContentContext, CompletionRequestData } from '../model
 import { IconCrossFilled, IconInfoCircle, IconInfoCircleFilled } from '@tabler/icons-react';
 import { NotificationContext } from '../contexts/notification';
 import { getLastSentence } from '../../utils/sentence';
-import { listKnowledgeDatasets } from '../../services/database';
-import { DatasetDto } from '../../models/database';
+import { DatasetDto } from '../models/database';
+import { listKnowledgeDatasets } from '../services/database';
 
 export default function Intelli() { 
   const isListeningRef = useRef<boolean>(false);
