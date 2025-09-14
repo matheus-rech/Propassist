@@ -8,7 +8,7 @@ router = APIRouter(
     tags=["database"],
 )
 
-@router.post("/list_knowledge_datasets", response_model=ApiResponse[list[Dataset]])
+@router.get("/list_knowledge_datasets", response_model=ApiResponse[list[Dataset]])
 async def list_knowledge_datasets():
     dify = await create_dify_client()
     datasets = await dify.knowledge.list_datasets()

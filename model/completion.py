@@ -63,6 +63,10 @@ class BaseRequestContent(BaseModel):
         ...,
         description="The name of the LLM to be used for generating the response.",
     )
+    dataset: str = Field(
+        ...,
+        description="The id of used dataset.",
+    )
     temperature: float = Field(
         0.7, description="The temperature for sampling from the model."
     )

@@ -6,6 +6,8 @@ import { CompletionRequestContentContext, CompletionRequestData } from '../../mo
 import { IconCrossFilled, IconInfoCircle, IconInfoCircleFilled } from '@tabler/icons-react';
 import { NotificationContext } from '../../contexts/notification';
 import { getLastSentence } from '../../utils/sentence';
+import { listKnowledgeDatasets } from '../../services/database';
+import { DatasetDto } from '../../models/database';
 
 export default function Intelli() { 
   const isListeningRef = useRef<boolean>(false);
@@ -17,6 +19,8 @@ export default function Intelli() {
   const [completionLength, setCompletionLength] = useState<number | string>(100);
   const [temperature, setTemperature] = useState<number>(0.6);
   const [writingStyle, setWritingStyle] = useState<string>("academic");
+  const [datasets, setDatasets] = useState<DatasetDto[]>([]);
+  const [selectedDataset, setSelectedDataset] = useState<DatasetDto | undefined>(undefined);
   const noti = useContext(NotificationContext);
 
   const getWordContext = async() => {
@@ -86,6 +90,7 @@ export default function Intelli() {
           context: word_context,
           llm: "Lorem",
           temperature: temperature,
+          dataset: selectedDataset?.id
         },
         options: {
           word_limit: completionLength,
@@ -224,6 +229,17 @@ export default function Intelli() {
     };
   }, [isActive, suggestion, isBusy, handleInsertSuggestion]);
 
+  useEffect(() => {
+    listKnowledgeDatasets()
+      .then(data => {
+        if (!data.isError) {
+          setDatasets(data.data);
+          setSelectedDataset(data.data[0])
+        }
+      })
+      .catch(err => {console.log(err)})
+  }, []);
+
   if (error != undefined)
     return (
       <Alert variant="light" color="red" title="补全发生错误" icon={<IconInfoCircle />}>
@@ -248,6 +264,15 @@ export default function Intelli() {
           <Accordion.Control icon="⚙️">补全设置</Accordion.Control>
           <Accordion.Panel>
             <SimpleGrid cols={2} style={{alignItems: 'center'}}>
+              <Text>数据库：</Text>
+              <NativeSelect data={
+                datasets.map(x=>({
+                  label: x.name,
+                  value: x.id
+                }))
+              } value={selectedDataset?.id} onChange={(event) => {
+                setSelectedDataset(datasets.find(x=>x.id == event.currentTarget.value))
+              }}/>
               <Text>温度：</Text>
               <Slider min={0.1} max={1.0} step={0.1} value={temperature} onChange={setTemperature}/>
               <Text>补全长度：</Text>

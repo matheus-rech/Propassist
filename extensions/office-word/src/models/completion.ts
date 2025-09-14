@@ -8,6 +8,7 @@ export interface CompletionRequestContent {
     context: CompletionRequestContentContext;
     llm: string;
     temperature: number;
+    dataset: string;
 }
 
 export interface CompletionRequestContentContext {
