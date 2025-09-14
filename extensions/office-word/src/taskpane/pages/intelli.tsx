@@ -5,6 +5,7 @@ import { getCompletion } from '../../services/completion';
 import { CompletionRequestContentContext, CompletionRequestData } from '../../models/completion';
 import { IconCrossFilled, IconInfoCircle, IconInfoCircleFilled } from '@tabler/icons-react';
 import { NotificationContext } from '../../contexts/notification';
+import { getLastSentence } from '../../utils/sentence';
 
 export default function Intelli() { 
   const isListeningRef = useRef<boolean>(false);
@@ -18,10 +19,7 @@ export default function Intelli() {
   const [writingStyle, setWritingStyle] = useState<string>("academic");
   const noti = useContext(NotificationContext);
 
-  console.log(completionLength)
-
   const getWordContext = async() => {
-    
     return await Word.run(async (context) => {
       // 1. 获取文档标题
       const document = context.document;
@@ -79,20 +77,23 @@ export default function Intelli() {
     });
   }
 
-  const getReqData = useCallback(async () => (
-    {
-      content: {
-        query: " ",
-        context: await getWordContext(),
-        llm: "Lorem",
-        temperature: temperature,
-      },
-      options: {
-        word_limit: completionLength,
-        style: writingStyle
-      },
-    } as CompletionRequestData
-  ), [temperature, completionLength, writingStyle]);
+  const getReqData = useCallback(async () => {
+    var word_context = await getWordContext();
+    return (
+      {
+        content: {
+          query: getLastSentence(word_context.current_paragraph),
+          context: word_context,
+          llm: "Lorem",
+          temperature: temperature,
+        },
+        options: {
+          word_limit: completionLength,
+          style: writingStyle
+        },
+      } as CompletionRequestData
+    )
+  }, [temperature, completionLength, writingStyle]);
 
   // 获取补全建议
   const fetchSuggestion = useCallback(async () => {
