@@ -279,7 +279,7 @@ def lookup_dictionary(
             "content": tmp.result
         })
     logging.info(json.dumps(results))
-    return results
+    return json.dumps(results)
 
 if __name__ == "__main__":
     mcp.run(transport="streamable-http") 
