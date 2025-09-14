@@ -31,7 +31,7 @@ async def web_search(
     count: int = 10, 
     freshness: str = "noLimit", 
     summary: bool = False
-) -> str:
+) -> dict|str:
     """使用BochaAI搜索引擎在互联网上搜索查询。
     """
     return await search_web_via_bochaai(query, count, freshness, summary)
