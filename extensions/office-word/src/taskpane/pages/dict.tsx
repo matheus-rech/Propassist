@@ -7,13 +7,20 @@ import {
 import { LuSearch } from "react-icons/lu";
 import { mockDictResults, DictItem } from '../models/dict';
 import ResultCard from '../components/dict-result-card';
+import { getDictResult } from '../services/dict';
 
 export default function Dict() {
   const [query, setQuery] = React.useState('');
-  const [results, setResults] = React.useState<DictItem[]>(mockDictResults);
+  const [results, setResults] = React.useState<DictItem[]>([]);
 
   const handleDictSearch = () => {
-    if (!query.trim()) return;
+    let q = query.trim();
+    if (!q) return;
+    getDictResult(q).then((res) => {
+      setResults(res as DictItem[]);
+    }).catch((err) => {
+      console.log(err);
+    });
   };
 
   return (

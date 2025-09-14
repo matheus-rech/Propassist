@@ -1,10 +1,10 @@
 import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { Accordion, Alert, Flex, Input, Kbd, NativeSelect, NumberInput, Paper, Progress, SimpleGrid, Slider, Text } from '@mantine/core';
 import { useDebouncedCallback } from '@mantine/hooks';
-import { getCompletion } from '../../services/completion';
-import { CompletionRequestContentContext, CompletionRequestData } from '../../models/completion';
+import { getCompletion } from '../services/completion';
+import { CompletionRequestContentContext, CompletionRequestData } from '../models/completion';
 import { IconCrossFilled, IconInfoCircle, IconInfoCircleFilled } from '@tabler/icons-react';
-import { NotificationContext } from '../../contexts/notification';
+import { NotificationContext } from '../contexts/notification';
 import { getLastSentence } from '../../utils/sentence';
 
 export default function Intelli() { 

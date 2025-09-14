@@ -7,13 +7,20 @@ import {
 import { LuSearch } from "react-icons/lu";
 import { mockSearchResults, WebSearchItem } from '../models/search';
 import ResultCard from '../components/search-result-card';
+import { getSearchResult } from '../services/search';
 
 export default function Search() {
   const [query, setQuery] = React.useState('');
-  const [results, setResults] = React.useState<WebSearchItem[]>([...mockSearchResults, ...mockSearchResults, ...mockSearchResults]);
+  const [results, setResults] = React.useState<WebSearchItem[]>([]);
 
   const handleWebSearch = () => {
-    if (!query.trim()) return;
+    let q = query.trim();
+    if (!q) return;
+    getSearchResult(q).then((res) => {
+      setResults(res as WebSearchItem[]);
+    }).catch((err) => {
+      console.log(err);
+    });
   };
 
   return (
@@ -33,8 +40,8 @@ export default function Search() {
           </ActionIcon>
         }
       />
-      {results.map((item) => (
-        <ResultCard key={item.id} item={item} />
+      {results.map((item, index) => (
+        <ResultCard key={index} item={item} />
       ))}
     </Stack>
   )
